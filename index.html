@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spirale 3D - Texte Infini</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Import de p5.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
+</head>
+<body>
+
+    <div style="font-family: 'Timun'; position: absolute; visibility: hidden;">.</div>
+    <div style="font-family: 'Condenso'; position: absolute; visibility: hidden;">.</div>
+    <div style="font-family: 'Vorge'; position: absolute; visibility: hidden;">.</div>
+    <div style="font-family: 'Bigre'; position: absolute; visibility: hidden;">.</div>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>SPIRAL // TOOL</h2>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <button id="randomButton" style="width: 100%; padding: 12px; background: var(--accent); color: var(--bg-dark); border: none; cursor: pointer; font-family: inherit; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px;">RANDOMIZE // 🎲</button>
+                </div>
+
+                <div class="control-group">
+                    <label>MESSAGE</label>
+                    <input type="text" id="textInput" value="SPIRALE INFINIE " maxlength="50">
+                </div>
+
+                <div class="control-group">
+                    <label>POLICE</label>
+                    <select id="fontSelect">
+                        <option value="Courier New">Courier New</option>
+                        <option value="Arial">Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Times New Roman" selected>Times New Roman</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Timun">Timun (Custom)</option>
+                        <option value="Condenso">Condenso (Custom)</option>
+                        <option value="Vorge">Vorge (Custom)</option>
+                        <option value="Bigre">Bigre (Custom)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>COULEUR TEXTE</label>
+                    <input type="color" id="colorPicker" value="#ffffff">
+                </div>
+
+                <div class="control-group">
+                    <label>COULEUR RUBAN</label>
+                    <input type="color" id="ribbonColorPicker" value="#000000">
+                </div>
+
+                <div class="control-group">
+                    <label>COULEUR FOND</label>
+                    <input type="color" id="bgColorPicker" value="#111111">
+                </div>
+
+                <div class="control-group">
+                    <label>AUDIO REACTIVE</label>
+                    <button id="micButton" style="width: 100%; padding: 10px; background: #222; color: white; border: 1px solid #444; cursor: pointer; font-family: inherit; font-size: 10px;">ACTIVER MICRO</button>
+                    <div class="control-row" style="margin-top: 10px;">
+                        <label style="width: auto; margin-right: 10px;">SENS.</label>
+                        <input type="range" id="audioSensSlider" min="0" max="5" value="1" step="0.1">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>FORME (SHAPE)</label>
+                    <select id="shapeSelect">
+                        <option value="HELIX">Hélice (Classique)</option>
+                        <option value="SQUARE">Hélice Carrée</option>
+                        <option value="TRIANGLE">Hélice Triangulaire</option>
+                        <option value="STAR">Hélice Étoile</option>
+                        <option value="NOISE">Hélice Chaos</option>
+                        <option value="TORUS">Nœud Torique (Torus)</option>
+                        <option value="SPHERE">Orbite Sphérique</option>
+                        <option value="LISSAJOUS">Nœud Lissajous</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>DÉCOUPE (TRIM START/END)</label>
+                    <div class="control-row">
+                        <label style="width: 20px;">S</label>
+                        <input type="range" id="clipStartSlider" min="0" max="100" value="0" step="1">
+                        <input type="number" id="clipStartInput" min="0" max="100" value="0">
+                    </div>
+                    <div class="control-row">
+                        <label style="width: 20px;">E</label>
+                        <input type="range" id="clipEndSlider" min="0" max="100" value="100" step="1">
+                        <input type="number" id="clipEndInput" min="0" max="100" value="100">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>DÉFORMATION (SKEW)</label>
+                    <div class="control-row">
+                        <label style="width: 20px;">X</label>
+                        <input type="range" id="skewXSlider" min="-200" max="200" value="0" step="1">
+                        <input type="number" id="skewXInput" min="-200" max="200" value="0">
+                    </div>
+                    <div class="control-row">
+                        <label style="width: 20px;">Z</label>
+                        <input type="range" id="skewZSlider" min="-200" max="200" value="0" step="1">
+                        <input type="number" id="skewZInput" min="-200" max="200" value="0">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>INSTANCING (COPIES)</label>
+                    <div class="control-row">
+                        <label style="width: 20px;">N</label>
+                        <input type="range" id="instanceCountSlider" min="1" max="10" value="1" step="1">
+                        <input type="number" id="instanceCountInput" min="1" max="10" value="1">
+                    </div>
+                    <div class="control-row">
+                        <label style="width: 20px;">X</label>
+                        <input type="range" id="spreadXSlider" min="-1000" max="1000" value="0">
+                        <input type="number" id="spreadXInput" min="-1000" max="1000" value="0">
+                    </div>
+                    <div class="control-row">
+                        <label style="width: 20px;">Y</label>
+                        <input type="range" id="spreadYSlider" min="-1000" max="1000" value="0">
+                        <input type="number" id="spreadYInput" min="-1000" max="1000" value="0">
+                    </div>
+                    <div class="control-row">
+                        <label style="width: 20px;">Z</label>
+                        <input type="range" id="spreadZSlider" min="-2000" max="1000" value="-200">
+                        <input type="number" id="spreadZInput" min="-2000" max="1000" value="-200">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>RAYON</label>
+                    <div class="control-row">
+                        <input type="range" id="radiusSlider" min="10" max="800" value="484">
+                        <input type="number" id="radiusInput" min="10" max="800" value="484">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>VITESSE DESCENTE</label>
+                    <div class="control-row">
+                        <input type="range" id="speedSlider" min="0" max="50" value="4" step="0.01">
+                        <input type="number" id="speedInput" min="0" max="50" value="4" step="0.01">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>VITESSE ROTATION</label>
+                    <div class="control-row">
+                        <input type="range" id="rotationSlider" min="-0.5" max="0.5" value="0.02" step="0.0001">
+                        <input type="number" id="rotationInput" min="-0.5" max="0.5" value="0.02" step="0.0001">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>LARGEUR RUBAN</label>
+                    <div class="control-row">
+                        <input type="range" id="stripWidthSlider" min="10" max="600" value="156">
+                        <input type="number" id="stripWidthInput" min="10" max="600" value="156">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>TAILLE TEXTE</label>
+                    <div class="control-row">
+                        <input type="range" id="textSizeSlider" min="10" max="800" value="203">
+                        <input type="number" id="textSizeInput" min="10" max="800" value="203">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>OFFSET Y TEXTE</label>
+                    <div class="control-row">
+                        <input type="range" id="offsetYSlider" min="-100" max="100" value="10">
+                        <input type="number" id="offsetYInput" min="-100" max="100" value="10">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>DENSITÉ</label>
+                    <div class="control-row">
+                        <input type="range" id="densitySlider" min="10" max="400" value="40">
+                        <input type="number" id="densityInput" min="10" max="400" value="40">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>TORSION (TWIST)</label>
+                    <div class="control-row">
+                        <input type="range" id="twistSlider" min="-0.05" max="0.05" value="0" step="0.00005">
+                        <input type="number" id="twistInput" min="-0.05" max="0.05" value="0" step="0.00005">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>OSCILLATION (AMP)</label>
+                    <div class="control-row">
+                        <input type="range" id="waveAmpSlider" min="0" max="200" value="0" step="0.1">
+                        <input type="number" id="waveAmpInput" min="0" max="200" value="0" step="0.1">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>OSCILLATION (FREQ)</label>
+                    <div class="control-row">
+                        <input type="range" id="waveFreqSlider" min="0" max="10" value="2" step="0.01">
+                        <input type="number" id="waveFreqInput" min="0" max="10" value="2" step="0.01">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>ENTONNOIR (TAPER)</label>
+                    <div class="control-row">
+                        <input type="range" id="taperSlider" min="-2" max="2" value="0" step="0.01">
+                        <input type="number" id="taperInput" min="-2" max="2" value="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>NOMBRE D'HÉLICES</label>
+                    <div class="control-row">
+                        <input type="range" id="helixCountSlider" min="1" max="4" value="1" step="1">
+                        <input type="number" id="helixCountInput" min="1" max="4" value="1" step="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>Creative Coding Tool</p>
+            </div>
+        </aside>
+
+        <main id="canvas-container">
+            <!-- Le canvas p5.js sera injecté ici -->
+            <div class="zoom-control">
+                <label>ZOOM</label>
+                <div class="control-row">
+                    <input type="range" id="zoomSlider" min="-5000" max="1000" value="-400">
+                    <input type="number" id="zoomInput" min="-5000" max="1000" value="-400">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="sketch.js"></script>
+</body>
+</html>
